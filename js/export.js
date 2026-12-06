@@ -1,31 +1,37 @@
-import { allTasks } from "./data.js"
+import { allTasks } from "./data.js";
 
-document.addEventListener('DOMContentLoaded', () => {
-    const exportBtn = document.querySelector("#export");
+document.addEventListener("DOMContentLoaded", () => {
+    const exportButton = document.querySelector("#export");
     const exportScreen = document.querySelector("#screenexport");
-    const copyBtn = document.querySelector(".copy");
+    const copyButton = document.querySelector(".copy");
+    if (!exportButton || !exportScreen || !copyButton) return;
 
-    if (exportBtn && exportScreen) {
-        exportBtn.addEventListener("click", () => {
-            
-            
-            exportScreen.value = JSON.stringify(allTasks) || [];
-        });
-    }
+    exportButton.addEventListener("click", () => {
+        exportScreen.value = JSON.stringify(allTasks, null, 2);
+    });
 
-    if (copyBtn && exportScreen) {
-        copyBtn.addEventListener("click", () => {
-            exportScreen.select();
-            document.execCommand('copy');
-            
-            // Change button text temporarily
-            const originalText = copyBtn.innerHTML;
-            
-            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+    copyButton.addEventListener("click", async () => {
+        if (!exportScreen.value) {
+            if (typeof Swal !== "undefined") {
+                Swal.fire({ icon: "info", title: "Nothing to copy", text: "Generate an export first." });
+            }
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(exportScreen.value);
+            const originalText = copyButton.innerHTML;
+            copyButton.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
             setTimeout(() => {
-                copyBtn.innerHTML = originalText;
-                
+                copyButton.innerHTML = originalText;
             }, 2000);
-        });
-    }
+        } catch (error) {
+            console.error("Unable to copy task export:", error);
+            if (typeof Swal !== "undefined") {
+                Swal.fire({ icon: "error", title: "Copy failed", text: "Select and copy the exported JSON manually." });
+            } else {
+                window.alert("Copy failed. Select and copy the exported JSON manually.");
+            }
+        }
+    });
 });

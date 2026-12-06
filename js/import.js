@@ -1,76 +1,64 @@
-import { localstorageSetter } from "./data.js";
-
-// Use a local key to avoid importing from script.js (prevents circular deps)
-const key = "tasks";
+import { key, localstorageSetter, normalizeTask } from "./data.js";
 
 document.addEventListener("DOMContentLoaded", () => {
-    const screenimport = document.querySelector("#screenimport");
-    const importBtn = document.querySelector("#import");
-    const pasteBtn = document.querySelector("#paste")
-    if (!screenimport || !importBtn || !pasteBtn) return;
+    const importInput = document.querySelector("#screenimport");
+    const importButton = document.querySelector("#import");
+    const pasteButton = document.querySelector("#paste");
+    if (!importInput || !importButton || !pasteButton) return;
 
-    importBtn.addEventListener("click", () => {
-        const raw = (screenimport.value || "").trim();
+    const notify = (icon, title, text) => {
+        if (typeof Swal !== "undefined") {
+            return Swal.fire({ icon, title, text });
+        }
+        window.alert(`${title}: ${text}`);
+        return Promise.resolve();
+    };
 
+    importButton.addEventListener("click", () => {
+        const raw = importInput.value.trim();
         if (!raw) {
-            if (typeof Swal !== "undefined") {
-                Swal.fire({
-                    icon: "error",
-                    title: "Oops...",
-                    text: "Please paste the JSON data to import."
-                });
-            }
+            notify("error", "Nothing to import", "Paste a JSON array of tasks first.");
             return;
         }
 
         try {
             const parsed = JSON.parse(raw);
-
             if (!Array.isArray(parsed)) {
-                throw new Error("Imported data must be an array of tasks");
+                throw new Error("The imported data must be an array of tasks.");
             }
 
-            // Optional: basic shape check for tasks
-            const isValid = parsed.every(t => typeof t === "object" && t !== null &&
-                "id" in t && "title" in t && "date" in t && "content" in t && "status" in t);
+            const tasks = parsed.map((task, index) => {
+                const normalizedTask = normalizeTask(task, index);
+                if (
+                    !normalizedTask.title ||
+                    normalizedTask.title.length > 100 ||
+                    normalizedTask.content.length > 240 ||
+                    !/^\d{4}-\d{2}-\d{2}$/.test(normalizedTask.date) ||
+                    Number.isNaN(new Date(`${normalizedTask.date}T00:00:00`).getTime())
+                ) {
+                    throw new Error(`Task ${index + 1} has invalid or incomplete fields.`);
+                }
+                return normalizedTask;
+            });
 
-            if (!isValid) {
-                throw new Error("Invalid task format. Each task must include id, title, date, content, and status.");
-            }
-
-            // Persist to localStorage; index page will pick it up on load
-            localstorageSetter(key, parsed);
-
-            if (typeof Swal !== "undefined") {
-                Swal.fire({
-                    icon: "success",
-                    title: "Imported",
-                    text: "Tasks imported successfully!",
-                    confirmButtonText: "OK"
-                }).then(() => {
-                    // Optionally navigate back to home where tasks are shown
+            localstorageSetter(key, tasks);
+            notify("success", "Import complete", `${tasks.length} task${tasks.length === 1 ? "" : "s"} imported successfully.`)
+                .then(() => {
                     window.location.href = "index.html";
                 });
-            }
-        } catch (err) {
-            console.error("Failed to import tasks:", err);
-            if (typeof Swal !== "undefined") {
-                Swal.fire({
-                    icon: "error",
-                    title: "Invalid JSON",
-                    text: err.message || "Please ensure the pasted data is valid JSON."
-                });
-            }
+        } catch (error) {
+            console.error("Failed to import tasks:", error);
+            notify("error", "Import failed", error instanceof Error ? error.message : "The tasks could not be imported.");
         }
     });
 
-    pasteBtn.addEventListener("click",async()=>{
-        const text = await navigator.clipboard.readText()
-     document.querySelector('#screenimport').value = text;
-     pasteBtn.innerHTML = `<i class="fa-solid fa-check"></i>`
-    setTimeout(()=>{
-        pasteBtn.innerHTML = `<i class="fa-solid fa-paste"></i>`
-        console.log("done")
-    },2000)
-    })
+    pasteButton.addEventListener("click", async () => {
+        try {
+            importInput.value = await navigator.clipboard.readText();
+            importInput.focus();
+        } catch (error) {
+            console.error("Unable to read clipboard:", error);
+            notify("error", "Clipboard unavailable", "Allow clipboard access or paste the JSON into the field manually.");
+        }
+    });
 });

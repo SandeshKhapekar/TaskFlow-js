@@ -1,102 +1,98 @@
-# Task Manager
+# TaskFlow
 
-A simple, responsive task management web app that lets you create, search, filter, complete, edit, delete, import, and export tasks. Built with HTML, CSS, and vanilla JavaScript on top of Bootstrap, Font Awesome, and SweetAlert2.
+TaskFlow is a lightweight task planner that runs in your browser. Organize work, study, personal, and other tasks; set deadlines and priorities; and keep your list available with browser storage.
 
 ## Features
-- **Create tasks** with a title, description, and optional due date
-- **Search** tasks by text
-- **Filter** by status: Completed, Not Completed, or All
-- **Mark complete / not complete**
-- **Edit and delete** tasks
-- **Import / Export** tasks as JSON via dedicated pages
-- **Persistent storage** in the browser using `localStorage`
-- **Responsive UI** using Bootstrap 5
 
-## Tech Stack
-- **HTML5**
-- **CSS3** (custom styles in `css/style.css`)
-- **JavaScript (ES Modules)** (main logic loaded via `js/script.js`)
-- **Bootstrap 5.3** (layout and components)
-- **Font Awesome 7** (icons)
-- **SweetAlert2** (polished dialogs/alerts)
+- **Task management:** create, edit, complete, and delete tasks.
+- **Priorities:** mark each task high, medium, or low priority.
+- **Categories:** classify tasks as work, study, personal, or other.
+- **Find and organize:** search task details, filter by completion status or category, and sort by deadline, priority, or newest first.
+- **At-a-glance progress:** see total, completed, and pending counts.
+- **Light and dark themes:** switch themes from the navigation bar; your preference is saved locally.
+- **Validation and guidance:** required fields, length limits, deadline validation, helpful empty states, and clear storage/import errors.
+- **Backup and restore:** export tasks as JSON and import a previously exported JSON array.
+- **Responsive layout:** use the dashboard on desktop, tablet, or mobile.
 
-## Project Structure
+## Screenshots
+
+The dashboard is designed to work at wide and narrow screen sizes. Open `index.html` using the setup steps below to view the live interface.
+
+## Getting started
+
+TaskFlow uses browser ES modules, so run it from a local web server rather than opening the HTML files directly.
+
+### Option 1: VS Code Live Server
+
+1. Open this folder in VS Code.
+2. Start the **Live Server** extension from `index.html`.
+3. Open the local URL shown by the extension.
+
+### Option 2: Node.js
+
+From the project directory, run:
+
+```bash
+npx serve .
 ```
-/task manager/
-├── index.html          # Main app (task list, create form, search & filter)
-├── import.html         # Import tasks from a JSON file
-├── export.html         # Export tasks to a JSON file
-├── README.md           # This documentation
-├── css/
-│   └── style.css       # App styles (search box, task card hover, etc.)
-└── js/
-    ├── script.js       # Core app logic (rendering, CRUD, search, filter)
-    ├── data.js         # Data helpers (storage, schema) [if present]
-    ├── import.js       # Logic for importing tasks [if present]
-    └── export.js       # Logic for exporting tasks [if present]
-```
-Note: File names under `js/` may vary; the main entry referenced by `index.html` is `js/script.js`.
 
-## Getting Started
-You can run the app in two simple ways:
+Then open the local address printed in the terminal.
 
-1) Open directly in a browser
-- Double‑click `index.html` (or open it in your browser).
+## Using TaskFlow
 
-2) Serve with a local static server (recommended)
-- Use any simple static server (e.g., VS Code Live Server extension).
-- Or with Node.js installed: `npx serve .`
+1. Enter a task title, deadline, priority, category, and details, then select **Add Task**.
+2. Use the checkbox to mark a task complete. Select the edit or delete action to manage it.
+3. Search by task text, filter by status or category, or choose a sort order.
+4. Use **Export** to generate a JSON backup. On **Import**, paste a compatible JSON array to replace the current task list.
+5. Switch between light and dark mode with the theme button in the top navigation.
 
-This improves module loading and avoids some browser restrictions when using ES modules.
+Task titles are limited to 100 characters and details to 240 characters. New deadlines must be today or later.
 
-## Usage
-- **Create a task**: Enter Title, optional Date, and Description, then click "Add".
-- **Search**: Use the search bar at the top to filter tasks by text.
-- **Filter**: Use the "Filter by Status" dropdown to toggle Completed, Not Completed, or All.
-- **Complete/Uncomplete**: Toggle a task’s completion state from its card controls.
-- **Edit/Delete**: Use the respective controls on each task card.
-- **Import**: Go to `Import` from the navbar (via `import.html`) to upload a JSON file of tasks.
-- **Export**: Go to `Export` from the navbar (via `export.html`) to download your current tasks as JSON.
+## Data and privacy
 
-## Data & Persistence
-- Tasks are stored in the browser’s `localStorage` so they persist between sessions on the same device and browser.
-- A typical task object looks like:
+Tasks and the selected theme are saved in this browser's `localStorage`. They are not sent to a server. Clearing browser storage removes locally saved tasks, so export a JSON backup if you need to move or preserve your list.
+
+A task exported by TaskFlow has this shape:
+
 ```json
 {
-  "id": "uuid-or-timestamp",
-  "title": "Task title",
-  "content": "Task description/details",
-  "dueDate": "2025-01-31", 
-  "completed": "notcompleted",
-  "createdAt": "2025-01-15T10:00:00.000Z",
-  "updatedAt": "2025-01-15T10:00:00.000Z"
+  "id": 1733500000000,
+  "title": "Prepare project update",
+  "date": "2026-12-10",
+  "content": "Collect notes and share the summary.",
+  "status": "notcompleted",
+  "priority": "medium",
+  "category": "work",
+  "createdAt": "2026-12-06T12:00:00.000Z"
 }
 ```
-Note: The exact shape may vary depending on the implementation in `js/script.js`.
 
-## Import / Export Format
-- **Export**: Produces a JSON file containing an array of task objects.
-- **Import**: Expects a JSON file containing an array of task objects. Importing merges (or replaces) your current tasks depending on the logic implemented in `js/import.js`.
+Older task exports without `priority`, `category`, or `createdAt` remain supported. Missing values are assigned medium priority, other category, and a stable legacy creation date when loaded.
 
-## Styling
-- Global styles and the task card UI are defined in `css/style.css`.
-- The UI uses Bootstrap classes for layout and responsiveness.
+## Project structure
 
-## Troubleshooting
-- If opening `index.html` directly shows errors related to module loading, try serving with a local static server (see Getting Started).
-- Ensure the referenced paths in HTML match your folder structure:
-  - `css/style.css`
-  - `js/script.js`
-  - and any extra modules under `js/` used by `import.html`/`export.html`.
+```text
+.
+├── index.html          # Main dashboard and task form
+├── import.html         # JSON task import
+├── export.html         # JSON task export
+├── css/
+│   └── style.css       # Responsive dashboard and theme styles
+└── js/
+    ├── createDom.module.js
+    ├── data.js         # Task normalization and localStorage helpers
+    ├── script.js       # Dashboard, task actions, filters, sorting, and theme
+    ├── import.js
+    └── export.js
+```
 
-## Roadmap Ideas
-- Add priority levels and tags
-- Add sorting (by date, title, status)
-- Add drag‑and‑drop reordering
-- Add recurring tasks or reminders/notifications
-- Multi-device sync via a backend API
+## Built with
+
+- HTML, CSS, and vanilla JavaScript (ES modules)
+- Bootstrap 5 for responsive layout and components
+- Font Awesome for interface icons
+- SweetAlert2 for import/export dialogs
 
 ## License
-This project is licensed under the **MIT License**. See the [`LICENSE`](LICENSE) file for full text.
 
-Copyright (c) 2025 Ahmed Samir
+This project is distributed under the terms in [LICENSE](LICENSE).
