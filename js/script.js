@@ -1,7 +1,9 @@
+//  Javascript File
 import { createdom } from "./createDom.module.js";
 import {
     allTasks,
     categories,
+    isValidDate,
     key,
     localstorageSetter,
     priorities,
@@ -31,9 +33,19 @@ const showStorageMessage = (message) => {
 };
 
 const saveTasks = (tasks) => {
+    if (storageReadError) {
+        showStorageMessage("Saved task data could not be read, so changes are blocked to protect it. Use Import to replace it with a valid task list.");
+        return false;
+    }
+
     try {
         localstorageSetter(key, tasks);
         allTasks.splice(0, allTasks.length, ...tasks);
+        const storageMessage = document.querySelector("#storageMessage");
+        if (storageMessage) {
+            storageMessage.classList.add("d-none");
+            storageMessage.textContent = "";
+        }
         return true;
     } catch (error) {
         console.error("Unable to save tasks:", error);
@@ -157,7 +169,8 @@ const renderTasks = (tasks) => {
         const dateLabel = Number.isNaN(dueDate.getTime())
             ? task.date
             : dueDate.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-        createdom("small", taskBody, `Due ${dateLabel}`, "task-date");
+        const dueDateElement = createdom("small", taskBody, "", "task-date");
+        dueDateElement.textContent = `Due ${dateLabel}`;
         const description = createdom("p", taskBody, "", "task-description");
         description.textContent = task.content;
 
@@ -229,7 +242,7 @@ const validateForm = () => {
         message = "Keep the title within 100 characters.";
     } else if (content.length > 240) {
         message = "Keep the task details within 240 characters.";
-    } else if (Number.isNaN(new Date(`${date}T00:00:00`).getTime())) {
+    } else if (!isValidDate(date)) {
         message = "Choose a valid deadline.";
     } else if (date < localToday && date !== originalTask?.date) {
         message = "Choose today or a future date for the deadline.";
@@ -258,10 +271,10 @@ const initializeTheme = () => {
         document.documentElement.dataset.theme = theme;
         const isDark = theme === "dark";
         toggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
-        toggle.querySelector("i").className = `fa-solid ${isDark ? "fa-sun" : "fa-moon"}`;
         toggle.querySelector(".theme-toggle-label").textContent = isDark ? "Light mode" : "Dark mode";
     };
 
+    toggle.querySelector("i, svg")?.remove();
     applyTheme(savedTheme === "light" ? "light" : "dark");
     toggle.addEventListener("click", () => {
         const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";

@@ -1,4 +1,4 @@
-import { allTasks } from "./data.js";
+import { allTasks, storageReadError } from "./data.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     const exportButton = document.querySelector("#export");
@@ -7,6 +7,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!exportButton || !exportScreen || !copyButton) return;
 
     exportButton.addEventListener("click", () => {
+        if (storageReadError) {
+            const message = "Saved task data could not be read, so an empty export was not generated. Import a valid task list to restore it.";
+            if (typeof Swal !== "undefined") {
+                Swal.fire({ icon: "error", title: "Export unavailable", text: message });
+            } else {
+                window.alert(message);
+            }
+            return;
+        }
         exportScreen.value = JSON.stringify(allTasks, null, 2);
     });
 

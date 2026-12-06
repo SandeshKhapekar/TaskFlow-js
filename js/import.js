@@ -1,4 +1,4 @@
-import { key, localstorageSetter, normalizeTask } from "./data.js";
+import { isValidDate, key, localstorageSetter, normalizeTask } from "./data.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     const importInput = document.querySelector("#screenimport");
@@ -33,8 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     !normalizedTask.title ||
                     normalizedTask.title.length > 100 ||
                     normalizedTask.content.length > 240 ||
-                    !/^\d{4}-\d{2}-\d{2}$/.test(normalizedTask.date) ||
-                    Number.isNaN(new Date(`${normalizedTask.date}T00:00:00`).getTime())
+                    !isValidDate(normalizedTask.date) ||
+                    (task.status !== undefined && !["completed", "notcompleted"].includes(task.status))
                 ) {
                     throw new Error(`Task ${index + 1} has invalid or incomplete fields.`);
                 }

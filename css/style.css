@@ -39,10 +39,10 @@
 }
 
 body {
+    background-color: #f5f7fb;
     min-height: 100vh;
     font-family: "Trebuchet MS", "Segoe UI", sans-serif;
     color: var(--text-main);
-    background: var(--body-bg);
     background-attachment: fixed;
     transition: color 0.2s ease, background 0.2s ease;
 }

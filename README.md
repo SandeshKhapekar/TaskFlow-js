@@ -16,7 +16,9 @@ TaskFlow is a lightweight task planner that runs in your browser. Organize work,
 
 ## Screenshots
 
-The dashboard is designed to work at wide and narrow screen sizes. Open `index.html` using the setup steps below to view the live interface.
+![TaskFlow dashboard showing task creation, filters, progress, and categorized task cards](docs/screenshots/dashboard.png)
+
+The dashboard is responsive and also supports a narrow mobile layout.
 
 ## Getting started
 
