@@ -13,7 +13,7 @@
 <body class="app-shell">
     <nav class="navbar navbar-expand-lg app-navbar">
         <div class="container">
-            <a class="navbar-brand" href="index.html">Tmanage</a>
+            <a class="navbar-brand" href="index.html">TaskFlow</a>
             <button class="navbar-toggler text-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -27,6 +27,12 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="export.html">Export</a>
+                    </li>
+                    <li class="nav-item d-flex align-items-center ms-lg-3">
+                        <button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">
+                            <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                            <span class="theme-toggle-label">Light mode</span>
+                        </button>
                     </li>
                 </ul>
             </div>
@@ -62,23 +68,41 @@
 
         <section class="controls-panel mb-4">
             <div class="row g-3 align-items-center">
-                <div class="col-lg-8">
+                <div class="col-lg-6">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="search" placeholder="Search by title or description" class="form-control app-input pill-input">
+                        <input type="search" id="search" aria-label="Search tasks" placeholder="Search tasks..." class="form-control app-input pill-input">
                     </div>
                 </div>
-                <div class="col-lg-4">
+                <div class="col-lg-3">
                     <div class="dropdown w-100">
-                        <button class="btn filter-trigger dropdown-toggle w-100" type="button" data-bs-toggle="dropdown">
-                            <span><i class="fa-solid fa-filter me-2"></i><span class="screen">Filter by Status</span></span>
+                        <button class="btn filter-trigger dropdown-toggle w-100" id="statusFilter" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span><i class="fa-solid fa-filter me-2"></i><span class="screen">All statuses</span></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-dark w-100">
                             <li><a class="dropdown-item" id="showcompleted" href="#">Completed</a></li>
-                            <li><a class="dropdown-item" id="shownotcompleted" href="#">Not Completed</a></li>
+                            <li><a class="dropdown-item" id="shownotcompleted" href="#">Pending</a></li>
                             <li><a class="dropdown-item" id="all" href="#">All</a></li>
                         </ul>
                     </div>
+                </div>
+                <div class="col-sm-6 col-lg-1">
+                    <label class="visually-hidden" for="categoryFilter">Filter by category</label>
+                    <select class="form-select app-input control-select" id="categoryFilter">
+                        <option value="all">All categories</option>
+                        <option value="work">Work</option>
+                        <option value="study">Study</option>
+                        <option value="personal">Personal</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label class="visually-hidden" for="sortTasks">Sort tasks</label>
+                    <select class="form-select app-input control-select" id="sortTasks">
+                        <option value="created">Newest first</option>
+                        <option value="deadline">Deadline</option>
+                        <option value="priority">Priority</option>
+                    </select>
                 </div>
             </div>
         </section>
@@ -92,17 +116,45 @@
                         <p>Capture the title, due date, and the details you want to remember.</p>
                     </div>
 
-                    <div class="inputs-entry d-flex flex-column gap-3">
-                        <div class="box d-flex gap-3 justify-content-center flex-wrap">
-                            <input type="text" placeholder="Task title" id="title" class="form-control app-input pill-input">
-                            <input type="date" id="date" class="form-control app-input pill-input">
+                    <form id="taskForm" class="inputs-entry d-flex flex-column gap-3" novalidate>
+                        <div>
+                            <label class="form-label" for="title">Title</label>
+                            <input type="text" placeholder="e.g. Plan the weekly review" id="title" maxlength="100" required class="form-control app-input pill-input">
                         </div>
                         <div>
-                            <textarea id="content" class="form-control app-input app-textarea" placeholder="Write the task details here..."></textarea>
+                            <label class="form-label" for="date">Deadline</label>
+                            <input type="date" id="date" required class="form-control app-input pill-input">
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="priority">Priority</label>
+                                <select id="priority" class="form-select app-input pill-input">
+                                    <option value="high">High</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="category">Category</label>
+                                <select id="category" class="form-select app-input pill-input">
+                                    <option value="work">Work</option>
+                                    <option value="study">Study</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="other" selected>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="content">Details</label>
+                            <textarea id="content" maxlength="240" required class="form-control app-input app-textarea" placeholder="Write the task details here..."></textarea>
                             <div class="text-end field-hint"><span id="contentCount">0</span>/240 characters</div>
                         </div>
-                        <button class="btn app-primary-btn" id="create">Add Task</button>
-                    </div>
+                        <p id="formMessage" class="form-message mb-0" role="alert" aria-live="polite"></p>
+                        <div class="d-flex gap-2">
+                            <button class="btn app-primary-btn flex-grow-1" id="create" type="submit">Add Task</button>
+                            <button class="btn cancel-edit-btn d-none" id="cancelEdit" type="button">Cancel</button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
@@ -116,7 +168,8 @@
                         <p class="tasks-caption mb-0">Use the checkbox to mark progress instantly.</p>
                     </div>
 
-                    <div class="task-list" id="tasks"></div>
+                    <div class="task-list" id="tasks" aria-live="polite"></div>
+                    <p class="storage-message d-none" id="storageMessage" role="alert"></p>
                 </div>
             </div>
         </section>
