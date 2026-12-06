@@ -1,4 +1,3 @@
-//  Javascript File
 import { createdom } from "./createDom.module.js";
 import {
     allTasks,
